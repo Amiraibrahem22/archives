@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>أرشيف معمار العباسي للتشطيبات</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <!-- صفحة تسجيل الدخول -->
+    <div id="login-page" class="page active">
+        <div class="login-card">
+            <div class="brand-header">
+                <i class="fa-solid fa-compass-drafting brand-icon"></i>
+                <h2>معمار العباسي</h2>
+                <p>نظام الأرشيف وإدارة مستندات التشطيبات</p>
+            </div>
+            <form id="login-form">
+                <div class="form-group">
+                    <label><i class="fa-solid fa-user"></i> اسم المستخدم</label>
+                    <input type="text" id="login-username" required placeholder="أدخل اسم المستخدم">
+                </div>
+                <div class="form-group">
+                    <label><i class="fa-solid fa-lock"></i> كلمة المرور</label>
+                    <input type="password" id="login-password" required placeholder="أدخل كلمة المرور">
+                </div>
+                <button type="submit" class="btn btn-primary btn-block"><i class="fa-solid fa-right-to-bracket"></i> دخول النظام</button>
+                <div class="login-footer">
+                    <a href="#" id="forgot-pass-btn">نسيت كلمة المرور؟</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- لوحة التحكم الرئيسية -->
+    <div id="dashboard-page" class="page">
+        <!-- الشريط الجانبي -->
+        <aside class="sidebar" id="sidebar">
+            <div class="brand">
+                <i class="fa-solid fa-compass-drafting"></i>
+                <span>معمار العباسي</span>
+            </div>
+            <div class="user-profile-badge">
+                <i class="fa-solid fa-circle-user"></i>
+                <div>
+                    <span id="active-username">Amira</span>
+                    <small id="active-user-role">مدير النظام</small>
+                </div>
+            </div>
+            <nav class="nav-menu">
+                <a href="#" class="nav-link active" data-target="section-customers"><i class="fa-solid fa-users"></i> العملاء</a>
+                <a href="#" class="nav-link" data-target="section-employees"><i class="fa-solid fa-user-gear"></i> الموظفون</a>
+                <a href="#" class="nav-link" data-target="section-contractors"><i class="fa-solid fa-helmet-safety"></i> المقاولون</a>
+                <a href="#" class="nav-link" data-target="section-suppliers"><i class="fa-solid fa-truck-field"></i> الموردون</a>
+                <a href="#" class="nav-link" data-target="section-documents"><i class="fa-solid fa-folder-closed"></i> مستندات الشركة</a>
+                <a href="#" class="nav-link" data-target="section-invoices"><i class="fa-solid fa-file-invoice-dollar"></i> الحسابات والفواتير</a>
+                <a href="#" class="nav-link admin-only" data-target="section-users"><i class="fa-solid fa-user-shield"></i> حسابات المستخدمين</a>
+                <a href="#" class="nav-link admin-only" data-target="section-create-dept"><i class="fa-solid fa-folder-plus"></i> إنشاء قسم جديد</a>
+                <div id="dynamic-sections-menu"></div>
+            </nav>
+            <div class="sidebar-footer">
+                <button id="logout-btn" class="btn btn-danger btn-block"><i class="fa-solid fa-right-from-bracket"></i> تسجيل الخروج</button>
+            </div>
+        </aside>
+
+        <!-- المحتوى الرئيسي -->
+        <main class="main-content">
+            <header class="top-header">
+                <button id="mobile-menu-toggle" class="btn btn-icon"><i class="fa-solid fa-bars"></i></button>
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="global-search-input" placeholder="ابحث في كامل الأرشيف (العملاء، الموظفين، الفواتير، المستندات...)">
+                </div>
+            </header>
+
+            <div class="content-body">
+                <!-- نتائج البحث العامة -->
+                <div id="global-search-results" class="section-container hidden">
+                    <div class="section-header">
+                        <h2><i class="fa-solid fa-search"></i> نتائج البحث الشامل</h2>
+                    </div>
+                    <div id="search-results-list" class="grid-cards"></div>
+                </div>
+
+                <!-- 1. قسم العملاء -->
+                <section id="section-customers" class="section-container active-section">
+                    <div class="section-header">
+                        <h2><i class="fa-solid fa-users"></i> إدارة العملاء</h2>
+                        <button class="btn btn-success" onclick="app.openModal('customer-modal')"><i class="fa-solid fa-plus"></i> إضافة عميل جديد</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>اسم العميل</th>
+                                    <th>الهاتف الأول</th>
+                                    <th>الهاتف الثاني</th>
+                                    <th>العنوان</th>
+                                    <th>وجود ضامن</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="customers-table-body"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- 2. قسم الموظفين -->
+                <section id="section-employees" class="section-container">
+                    <div class="section-header">
+                        <h2><i class="fa-solid fa-user-gear"></i> إدارة الموظفين</h2>
+                        <button class="btn btn-success" onclick="app.openModal('employee-modal')"><i class="fa-solid fa-plus"></i> إضافة موظف جديد</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>الكود</th>
+                                    <th>اسم الموظف</th>
+                                    <th>الوظيفة</th>
+                                    <th>الهاتف</th>
+                                    <th>العنوان</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="employees-table-body"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- 3. قسم المقاولين -->
+                <section id="section-contractors" class="section-container">
+                    <div class="section-header">
+                        <h2><i class="fa-solid fa-helmet-safety"></i> إدارة المقاولين</h2>
+                        <button class="btn btn-success" onclick="app.openModal('contractor-modal')"><i class="fa-solid fa-plus"></i> إضافة مقاول جديد</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>اسم الشركة</th>
+                                    <th>التخصص</th>
+                                    <th>الهاتف الأول</th>
+                                    <th>الهاتف الثاني</th>
+                                    <th>عنوان النشاط</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="contractors-table-body"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- 4. قسم الموردين -->
+                <section id="section-suppliers" class="section-container">
+                    <div class="section-header">
+                        <h2><i class="fa-solid fa-truck-field"></i> إدارة الموردين</h2>
+                        <button class="btn btn-success" onclick="app.openModal('supplier-modal')"><i class="fa-solid fa-plus"></i> إضافة مورد جديد</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>اسم الشركة</th>
+                                    <th>التخصص</th>
+                                    <th>الهاتف الأول</th>
+                                    <th>الهاتف الثاني</th>
+                                    <th>عنوان النشاط</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="suppliers-table-body"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- 5. قسم مستندات الشركة -->
+                <section id="section-documents" class="section-container">
+                    <div class="section-header">
+                        <h2><i class="fa-solid fa-folder-closed"></i> مستندات الشركة</h2>
+                        <button class="btn btn-success" onclick="app.openModal('doc-modal')"><i class="fa-solid fa-plus"></i> إضافة مستند جديد</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>اسم المستند</th>
+                                    <th>نوع المستند</th>
+                                    <th>تاريخ الرفع</th>
+                                    <th>تاريخ الانتهاء</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="company-docs-table-body"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- 6. قسم الحسابات والفواتير -->
+                <section id="section-invoices" class="section-container">
+                    <div class="section-header">
+                        <h2><i class="fa-solid fa-file-invoice-dollar"></i> الحسابات والفواتير</h2>
+                        <button class="btn btn-success" onclick="app.openModal('invoice-modal')"><i class="fa-solid fa-plus"></i> تسجيل فاتورة جديدة</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>رقم الفاتورة</th>
+                                    <th>نوع الفاتورة</th>
+                                    <th>البيان / الجهة</th>
+                                    <th>المبلغ</th>
+                                    <th>التاريخ</th>
+                                    <th>المستلم</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="invoices-table-body"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- 7. قسم حسابات المستخدمين والصلاحيات -->
+                <section id="section-users" class="section-container admin-only">
+                    <div class="section-header">
+                        <h2><i class="fa-solid fa-user-shield"></i> إدارة المستخدمين والصلاحيات</h2>
+                        <button class="btn btn-success" onclick="app.openModal('user-modal')"><i class="fa-solid fa-user-plus"></i> إضافة مستخدم جديد</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>اسم المستخدم</th>
+                                    <th>البريد الإلكتروني</th>
+                                    <th>الصلاحية</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="users-table-body"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- 8. قسم إنشاء قسم جديد (Dynamic Sections) -->
+                <section id="section-create-dept" class="section-container admin-only">
+                    <div class="section-header">
+                        <h2><i class="fa-solid fa-folder-plus"></i> إنشاء قسم جديد في الأرشيف</h2>
+                    </div>
+                    <div class="card">
+                        <form id="create-dept-form">
+                            <div class="form-group">
+                                <label>اسم القسم الجديد</label>
+                                <input type="text" id="dept-name" required placeholder="مثال: قسم السيارات، قسم المشروعات...">
+                            </div>
+                            <h3>حقول القسم</h3>
+                            <div id="dynamic-fields-builder"></div>
+                            <button type="button" class="btn btn-secondary" onclick="app.addFieldToBuilder()"><i class="fa-solid fa-plus"></i> إضافة حقل آخر</button>
+                            <hr style="margin: 20px 0;">
+                            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> حفظ القسم وإنشائه</button>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- حاوية الأقسام الديناميكية التي ينشئها المستخدم -->
+                <div id="dynamic-sections-container"></div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals (النوافذ المنبثقة للنماذج والتفاصيل) -->
+
+    <!-- Modal العملاء -->
+    <div id="customer-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="customer-modal-title">إضافة عميل جديد</h3>
+                <span class="close-modal" onclick="app.closeModal('customer-modal')">&times;</span>
+            </div>
+            <form id="customer-form">
+                <input type="hidden" id="customer-id">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>اسم العميل *</label>
+                        <input type="text" id="cust-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>رقم التواصل الأول *</label>
+                        <input type="tel" id="cust-phone1" required>
+                    </div>
+                    <div class="form-group">
+                        <label>رقم التواصل الثاني</label>
+                        <input type="tel" id="cust-phone2">
+                    </div>
+                    <div class="form-group span-2">
+                        <label>العنوان *</label>
+                        <input type="text" id="cust-address" required>
+                    </div>
+                    <div class="form-group span-2">
+                        <label><input type="checkbox" id="has-guarantor" onchange="app.toggleGuarantorFields(this.checked)"> هل يوجد ضامن؟</label>
+                    </div>
+                </div>
+
+                <!-- بيانات الضامن -->
+                <div id="guarantor-fields" class="sub-form hidden">
+                    <h4>بيانات الضامن</h4>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>اسم الضامن</label>
+                            <input type="text" id="guar-name">
+                        </div>
+                        <div class="form-group">
+                            <label>رقم التواصل الأول</label>
+                            <input type="tel" id="guar-phone1">
+                        </div>
+                        <div class="form-group">
+                            <label>رقم التواصل الثاني</label>
+                            <input type="tel" id="guar-phone2">
+                        </div>
+                        <div class="form-group">
+                            <label>العنوان</label>
+                            <input type="text" id="guar-address">
+                        </div>
+                    </div>
+                </div>
+
+                <h4>مستندات العميل</h4>
+                <div class="form-grid">
+                    <div class="form-group"><label>صورة البطاقة</label><input type="file" id="cust-doc-id" data-docname="صورة البطاقة"></div>
+                    <div class="form-group"><label>ملحق 1</label><input type="file" id="cust-doc-m1" data-docname="ملحق 1"></div>
+                    <div class="form-group"><label>ملحق 2</label><input type="file" id="cust-doc-m2" data-docname="ملحق 2"></div>
+                    <div class="form-group"><label>عقد الاتفاق</label><input type="file" id="cust-doc-contract" data-docname="عقد الاتفاق"></div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> حفظ العميل</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal الموظفين -->
+    <div id="employee-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>إضافة / تعديل موظف</h3>
+                <span class="close-modal" onclick="app.closeModal('employee-modal')">&times;</span>
+            </div>
+            <form id="employee-form">
+                <input type="hidden" id="emp-id">
+                <div class="form-grid">
+                    <div class="form-group"><label>كود الموظف *</label><input type="text" id="emp-code" required></div>
+                    <div class="form-group"><label>اسم الموظف *</label><input type="text" id="emp-name" required></div>
+                    <div class="form-group"><label>الوظيفة *</label><input type="text" id="emp-job" required></div>
+                    <div class="form-group"><label>رقم الهاتف *</label><input type="tel" id="emp-phone" required></div>
+                    <div class="form-group span-2"><label>العنوان *</label><input type="text" id="emp-address" required></div>
+                </div>
+                <h4>مستندات الموظف</h4>
+                <div class="form-grid">
+                    <div class="form-group"><label>صورة البطاقة</label><input type="file" id="emp-doc-id" data-docname="صورة البطاقة"></div>
+                    <div class="form-group"><label>شهادة التخرج</label><input type="file" id="emp-doc-grad" data-docname="شهادة التخرج"></div>
+                    <div class="form-group"><label>شهادة الميلاد</label><input type="file" id="emp-doc-birth" data-docname="شهادة الميلاد"></div>
+                    <div class="form-group"><label>صورة شخصية</label><input type="file" id="emp-doc-photo" data-docname="صورة شخصية"></div>
+                    <div class="form-group"><label>فيش وتشبيه</label><input type="file" id="emp-doc-criminal" data-docname="فيش وتشبيه"></div>
+                    <div class="form-group"><label>السيرة الذاتية CV</label><input type="file" id="emp-doc-cv" data-docname="CV"></div>
+                    <div class="form-group"><label>عقد العمل</label><input type="file" id="emp-doc-contract" data-docname="عقد العمل"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> حفظ الموظف</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal المقاولين -->
+    <div id="contractor-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>إضافة / تعديل مقاول</h3>
+                <span class="close-modal" onclick="app.closeModal('contractor-modal')">&times;</span>
+            </div>
+            <form id="contractor-form">
+                <input type="hidden" id="contractor-id">
+                <div class="form-grid">
+                    <div class="form-group"><label>اسم الشركة / المقاول *</label><input type="text" id="contractor-name" required></div>
+                    <div class="form-group"><label>التخصص *</label><input type="text" id="contractor-spec" required></div>
+                    <div class="form-group"><label>رقم التواصل الأول *</label><input type="tel" id="contractor-phone1" required></div>
+                    <div class="form-group"><label>رقم التواصل الثاني</label><input type="tel" id="contractor-phone2"></div>
+                    <div class="form-group"><label>العنوان الشخصي</label><input type="text" id="contractor-paddress"></div>
+                    <div class="form-group"><label>عنوان النشاط</label><input type="text" id="contractor-baddress"></div>
+                </div>
+                <h4>المستندات</h4>
+                <div class="form-grid">
+                    <div class="form-group"><label>السجل التجاري (PDF)</label><input type="file" id="contractor-doc-cr" accept="application/pdf" data-docname="السجل التجاري"></div>
+                    <div class="form-group"><label>صورة/سكان الرقم القومي</label><input type="file" id="contractor-doc-id" data-docname="الرقم القومي"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> حفظ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal الموردين -->
+    <div id="supplier-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>إضافة / تعديل مورد</h3>
+                <span class="close-modal" onclick="app.closeModal('supplier-modal')">&times;</span>
+            </div>
+            <form id="supplier-form">
+                <input type="hidden" id="supplier-id">
+                <div class="form-grid">
+                    <div class="form-group"><label>اسم الشركة / المورد *</label><input type="text" id="supplier-name" required></div>
+                    <div class="form-group"><label>التخصص *</label><input type="text" id="supplier-spec" required></div>
+                    <div class="form-group"><label>رقم التواصل الأول *</label><input type="tel" id="supplier-phone1" required></div>
+                    <div class="form-group"><label>رقم التواصل الثاني</label><input type="tel" id="supplier-phone2"></div>
+                    <div class="form-group"><label>العنوان الشخصي</label><input type="text" id="supplier-paddress"></div>
+                    <div class="form-group"><label>عنوان النشاط</label><input type="text" id="supplier-baddress"></div>
+                </div>
+                <h4>المستندات</h4>
+                <div class="form-grid">
+                    <div class="form-group"><label>السجل التجاري (PDF)</label><input type="file" id="supplier-doc-cr" accept="application/pdf" data-docname="السجل التجاري"></div>
+                    <div class="form-group"><label>صورة/سكان الرقم القومي</label><input type="file" id="supplier-doc-id" data-docname="الرقم القومي"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> حفظ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal مستندات الشركة -->
+    <div id="doc-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>إضافة مستند شركة جديد</h3>
+                <span class="close-modal" onclick="app.closeModal('doc-modal')">&times;</span>
+            </div>
+            <form id="doc-form">
+                <input type="hidden" id="doc-id">
+                <div class="form-grid">
+                    <div class="form-group"><label>اسم المستند *</label><input type="text" id="doc-name" required></div>
+                    <div class="form-group"><label>نوع المستند *</label><input type="text" id="doc-type" placeholder="ترخيص، سجل تجاري..." required></div>
+                    <div class="form-group"><label>تاريخ الرفع *</label><input type="date" id="doc-upload-date" required></div>
+                    <div class="form-group"><label>تاريخ الانتهاء</label><input type="date" id="doc-exp-date"></div>
+                    <div class="form-group span-2"><label>الملف / Scan *</label><input type="file" id="doc-file"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> حفظ المستند</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal الفواتير -->
+    <div id="invoice-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>تسجيل فاتورة جديدة</h3>
+                <span class="close-modal" onclick="app.closeModal('invoice-modal')">&times;</span>
+            </div>
+            <form id="invoice-form">
+                <input type="hidden" id="inv-id">
+                <div class="form-grid">
+                    <div class="form-group"><label>رقم الفاتورة *</label><input type="number" id="inv-num" required></div>
+                    <div class="form-group">
+                        <label>نوع الفاتورة *</label>
+                        <select id="inv-type" required>
+                            <option value="بيع">بيع</option>
+                            <option value="شراء">شراء</option>
+                            <option value="مصروفات عامة">مصروفات عامة</option>
+                            <option value="مصروفات أخرى">مصروفات أخرى</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label>البيان / الجهة *</label><input type="text" id="inv-entity" required></div>
+                    <div class="form-group"><label>المبلغ (EGP) *</label><input type="number" step="0.01" id="inv-amount" required></div>
+                    <div class="form-group"><label>تاريخ الفاتورة *</label><input type="date" id="inv-date" required></div>
+                    <div class="form-group"><label>الصرف / البند</label><input type="text" id="inv-expense"></div>
+                    <div class="form-group"><label>المستلم *</label><input type="text" id="inv-receiver" required></div>
+                    <div class="form-group span-2"><label>صورة الفاتورة / Scan</label><input type="file" id="inv-file"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> حفظ الفاتورة</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal إضافة مستند إضافي لسجل معين -->
+    <div id="add-single-doc-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>إضافة مستند جديد للـسجل</h3>
+                <span class="close-modal" onclick="app.closeModal('add-single-doc-modal')">&times;</span>
+            </div>
+            <form id="add-single-doc-form">
+                <input type="hidden" id="attach-record-id">
+                <input type="hidden" id="attach-record-type">
+                <div class="form-group"><label>اسم المستند / الوصف *</label><input type="text" id="attach-doc-title" required></div>
+                <div class="form-group"><label>الملف *</label><input type="file" id="attach-doc-file" required></div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-upload"></i> رفع المستند</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal عرض التفاصيل والمستندات الشامل -->
+    <div id="details-modal" class="modal">
+        <div class="modal-content modal-lg">
+            <div class="modal-header">
+                <h3 id="details-title">تفاصيل السجل</h3>
+                <span class="close-modal" onclick="app.closeModal('details-modal')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div id="details-info-grid" class="details-grid"></div>
+                <hr style="margin: 20px 0;">
+                <div class="details-docs-header">
+                    <h4><i class="fa-solid fa-paperclip"></i> المستندات المرفقة</h4>
+                    <button class="btn btn-sm btn-secondary" id="details-add-doc-btn"><i class="fa-solid fa-plus"></i> إضافة مستند آخر</button>
+                </div>
+                <div id="details-docs-list" class="docs-flex-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal قراءة وعرض المستند مدمج Viewer -->
+    <div id="viewer-modal" class="modal">
+        <div class="modal-content modal-lg" style="height: 85vh;">
+            <div class="modal-header">
+                <h3 id="viewer-title">عرض المستند</h3>
+                <span class="close-modal" onclick="app.closeModal('viewer-modal')">&times;</span>
+            </div>
+            <div class="modal-body" style="height: calc(100% - 60px); padding:0; overflow:hidden;" id="viewer-container">
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal المستخدمين -->
+    <div id="user-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>إضافة مستخدم جديد</h3>
+                <span class="close-modal" onclick="app.closeModal('user-modal')">&times;</span>
+            </div>
+            <form id="user-form">
+                <div class="form-group"><label>اسم المستخدم *</label><input type="text" id="new-user-name" required></div>
+                <div class="form-group"><label>البريد الإلكتروني *</label><input type="email" id="new-user-email" required></div>
+                <div class="form-group"><label>كلمة المرور *</label><input type="password" id="new-user-pass" required></div>
+                <div class="form-group">
+                    <label>الصلاحية *</label>
+                    <select id="new-user-role" required>
+                        <option value="Admin">Admin (صلاحيات كاملة)</option>
+                        <option value="محاسب">محاسب (الحسابات والفواتير فقط)</option>
+                    </select>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-user-plus"></i> إنشاء الحساب</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
